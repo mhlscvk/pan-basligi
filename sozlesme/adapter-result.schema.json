@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://payandalab.com/schemas/adapter-result/1.0.0",
+  "title": "Payanda adaptör sonucu",
+  "description": "Adaptörün işi bitirince koşu deposuna yazdığı tek dosya (result.json). Orkestratör bunu doğrular; geçerliyse çıktıları modele computed/measured değer olarak, hükümleri Evidence olarak, dosyaları DesignArtifact olarak geri yazar.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "jobId", "adapter", "status", "startedAt", "finishedAt", "outputs", "verdicts", "artifactsOut", "environment", "security"],
+  "properties": {
+    "contractVersion": { "const": "1.0" },
+    "jobId": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/runId" },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/semver" }
+      }
+    },
+    "status": {
+      "description": "Koşunun teknik durumu. succeeded dışındaki her durumda hükümler 'error' olur ve modele değer yazılmaz.",
+      "enum": ["succeeded", "failed", "timeout", "cancelled"]
+    },
+    "startedAt": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/datetime" },
+    "finishedAt": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/datetime" },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/value" }
+    },
+    "verdicts": {
+      "description": "Dört değerli hüküm: passed, failed, inconclusive, error.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case", "result"],
+        "properties": {
+          "case": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" },
+          "result": { "enum": ["passed", "failed", "inconclusive", "error"] },
+          "margin": {
+            "description": "Sınıra göre pay; pozitif = sağlıyor. (sınır - değer)/sınır ya da tersi, op'a göre.",
+            "type": "number"
+          },
+          "message": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "artifactsOut": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "path", "sha256", "format"],
+        "properties": {
+          "role": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+          "path": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/relativePath" },
+          "sha256": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/sha256" },
+          "format": { "type": "string" },
+          "describes": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" }
+        }
+      }
+    },
+    "log": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/relativePath" },
+    "environment": {
+      "description": "Tekrarlanabilirlik ve SBOM bağlantısı için koşu ortamı.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image", "tools"],
+      "properties": {
+        "image": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/imageRef" },
+        "tools": {
+          "description": "Araç adı -> sürüm, ör. build123d: 0.9.1",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "inputsHash": {
+          "description": "Kanonik iş girdilerinin sha256'sı; aynı hash + aynı imaj = koşuyu tekrar etmeye gerek yok.",
+          "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/sha256"
+        }
+      }
+    },
+    "security": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/securityLabel" }
+  }
+}

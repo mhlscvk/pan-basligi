@@ -1,0 +1,19 @@
+bindingVersion: '1.0'
+repo: mhlscvk/pan-yazilim
+domain: software
+model:
+  project: PayandaCore
+  package: PanBasligiModel
+artifacts:
+- path: pan.elf
+  format: ELF
+  describes:
+    qualifiedName: PanBasligiModel::PanFirmware
+    partNumber: PYD-PAN-0040
+  adapter: renode-latency
+- path: pan.elf
+  format: ELF
+  describes:
+    qualifiedName: PanBasligiModel::PanFirmware
+    partNumber: PYD-PAN-0040
+  adapter: renode-step

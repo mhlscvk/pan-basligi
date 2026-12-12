@@ -1,0 +1,117 @@
+# Payanda bileşen envanteri — MVP (Faz 0–1), 2026-12-12
+# Her bileşen: SPDX lisansı, kullanım biçimi, nerede çalıştığı, kaynak.
+# license_gate.py SBOM'daki bileşenleri bu listeyle eşler; listede olmayan
+# bileşenin kullanım biçimi imajın varsayılanından alınır.
+
+inventoryVersion: "1.0"
+
+components:
+  # --- Çekirdek ve altyapı ---
+  - name: postgresql
+    license: PostgreSQL
+    usage: service
+    where: thread veritabanı
+    source: https://www.postgresql.org/about/licence/
+  - name: apache-age
+    license: Apache-2.0
+    usage: service
+    where: PostgreSQL eklentisi (graf sorguları)
+    source: https://github.com/apache/age
+  - name: systemodel
+    license: LicenseRef-Payanda-Proprietary
+    usage: service
+    where: sistem uygulaması
+  - name: sysml-v2-pilot-implementation
+    license: LGPL-3.0-or-later
+    usage: process
+    where: Systemodel doğrulama motoru (ayrı JVM süreci), değiştirilmeden
+    source: https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation
+  - name: payanda-adapter-sdk
+    license: LicenseRef-Payanda-Proprietary
+    usage: link
+    where: her adaptör imajında; job.json/result.json okuma-yazma
+
+  # --- Mekanik ---
+  - name: build123d
+    license: Apache-2.0
+    usage: link
+    where: build123d-mass adaptörü
+    source: https://github.com/gumyr/build123d
+  - name: cadquery-ocp
+    license: LGPL-2.1-only WITH OCCT-exception-1.0
+    usage: link
+    where: build123d altındaki OCCT bağları (değiştirilebilir Python tekerleği, değiştirilmeden)
+    source: https://spdx.org/licenses/OCCT-exception-1.0.html
+  - name: freecad
+    license: LGPL-2.1-or-later
+    usage: process
+    where: cad sunucu çekirdeği ve montaj (ayrı süreç)
+    source: https://github.com/FreeCAD/FreeCAD
+  - name: calculix-ccx
+    license: GPL-2.0-or-later
+    usage: process
+    where: modal ve termal analiz adaptörü (Faz 2)
+    source: https://calculix.de
+  - name: elmer
+    license: GPL-2.0-or-later
+    usage: process
+    where: termal analiz adaptörü (Faz 2); ElmerSolver kütüphanesi LGPL ama bağlanmıyor
+    source: https://github.com/ElmerCSC/elmerfem
+
+  # --- Elektronik ---
+  - name: kicad
+    license: GPL-3.0-or-later
+    usage: process
+    where: kicad-cli, elektronik adaptörü (pcbnew Python modülü yalnız bu imajda)
+    source: https://www.kicad.org/about/licenses/
+  - name: kibot
+    license: AGPL-3.0-only
+    usage: process
+    modified: false
+    where: üretim paketi adaptörü, ayrı kapsayıcı
+    source: https://github.com/INTI-CMNB/KiBot
+
+  # --- Yazılım / simülasyon ---
+  - name: renode
+    license: MIT
+    usage: process
+    where: firmware SIL adaptörü
+    source: https://github.com/renode/renode
+  - name: openmodelica
+    license: AGPL-3.0-only
+    usage: process
+    modified: false
+    where: FMU üretimi (omc), ayrı kapsayıcı; OSMC-PL 1.8 AGPL modu
+    source: https://openmodelica.org/osmc-pl/osmc-pl-1.8-header.txt
+  - name: fmpy
+    license: BSD-2-Clause
+    usage: link
+    where: FMU koşu adaptörü
+    source: https://github.com/CATIA-Systems/FMPy
+  - name: pythonfmu
+    license: MIT
+    usage: link
+    where: dönüş FMU'sunu (FMI 2.0) Python modelinden üretir; çalışma zamanı FMU içine paketlenir
+    source: https://github.com/NTNU-IHB/PythonFMU
+  - name: gcc-arm-none-eabi
+    license: GPL-3.0-or-later
+    usage: process
+    modified: false
+    where: firmware derleme aracı (yalnız derleme zamanı; ürün koduna GPL bulaşmaz, GCC çalışma zamanı kütüphane istisnası)
+    source: https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads
+  - name: stm32cube-hal
+    license: BSD-3-Clause
+    usage: link
+    where: pan başlığı firmware'i (mevcut STM32G071 deposu)
+  - name: strictdoc
+    license: Apache-2.0
+    usage: process
+    where: gereksinim belgesi ve ReqIF görünümü
+    source: https://github.com/strictdoc-project/strictdoc
+
+  # --- Geliştirme ve CI ---
+  - name: syft
+    license: Apache-2.0
+    usage: dev
+    where: CI'da imajlardan CycloneDX SBOM üretimi
+    source: https://github.com/anchore/syft

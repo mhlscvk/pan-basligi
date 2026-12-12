@@ -1,0 +1,8 @@
+(kicad_pcb (version 20221018) (generator payanda_skeleton)
+  (general (thickness 1.6))
+  (paper "A4")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user) (32 "B.Adhes" user) (33 "F.Adhes" user) (34 "B.Paste" user) (35 "F.Paste" user) (36 "B.SilkS" user) (37 "F.SilkS" user) (38 "B.Mask" user) (39 "F.Mask" user))
+  (setup (pad_to_mask_clearance 0))
+  (net 0 "")
+  (gr_rect (start 100 100) (end 160 150) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts") (tstamp "74115cdb-15b1-59e5-b2a9-d372d0bd32fc"))
+)

@@ -1,0 +1,6 @@
+build123d==0.14.0
+FMPy==0.3.32
+pythonfmu==0.7.0
+PyYAML==6.0.3
+jsonschema==4.26.0
+strictdoc==0.33.1

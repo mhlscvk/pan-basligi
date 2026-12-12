@@ -1,0 +1,13 @@
+bindingVersion: '1.0'
+repo: mhlscvk/pan-elektronik
+domain: electronic
+model:
+  project: PayandaCore
+  package: PanBasligiModel
+artifacts:
+- path: pan-surucu.kicad_pro
+  format: KiCad
+  describes:
+    qualifiedName: PanBasligiModel::SurucuKart
+    partNumber: PYD-PAN-0030
+  adapter: kicad-check

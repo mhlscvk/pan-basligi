@@ -1,0 +1,93 @@
+{
+  "contractVersion": "1.0",
+  "jobId": "pyd:payanda:Run:01JF3K8M2Q7R9T4V6W8X0Y2Z3A",
+  "adapter": {
+    "name": "build123d-mass",
+    "version": "0.1.0",
+    "image": "registry.payandalab.com/adapters/build123d-mass:0.1.0@sha256:773c59c298aced7ee99195134f0c6483565c8d102f01c70618f1467e437840f5"
+  },
+  "trigger": {
+    "kind": "change",
+    "by": "orkestrator",
+    "suspectEdges": []
+  },
+  "model": {
+    "project": "PayandaCore",
+    "commit": "06aa6bd2-aabd-4405-a87c-56f1f72ab7b4",
+    "file": "PanBasligi.sysml"
+  },
+  "subject": {
+    "qualifiedName": "PanBasligiModel::Govde",
+    "partNumber": "PYD-PAN-0010"
+  },
+  "inputs": {
+    "envelopeLength": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Govde::envelopeLength"
+      },
+      "value": {
+        "value": 140,
+        "unit": "mm"
+      },
+      "source": "budget"
+    },
+    "envelopeWidth": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Govde::envelopeWidth"
+      },
+      "value": {
+        "value": 140,
+        "unit": "mm"
+      },
+      "source": "budget"
+    },
+    "envelopeHeight": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Govde::envelopeHeight"
+      },
+      "value": {
+        "value": 80,
+        "unit": "mm"
+      },
+      "source": "budget"
+    },
+    "material": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Govde::material"
+      },
+      "value": {
+        "value": "Aluminum"
+      },
+      "source": "budget"
+    }
+  },
+  "artifactsIn": [
+    {
+      "role": "cad-script",
+      "uri": "git+https://github.com/mhlscvk/pan-mekanik@v0.1.0#govde.py",
+      "sha256": "606ed5ce268b4e5b8e85808044e945ddc8c65cfede0482d042bb7735f814f0a0",
+      "describes": {
+        "qualifiedName": "PanBasligiModel::Govde"
+      }
+    }
+  ],
+  "outputs": {
+    "mass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Govde::massComputed"
+      },
+      "unit": "kg",
+      "writeAs": "computed"
+    }
+  },
+  "verifications": [],
+  "limits": {
+    "timeoutSec": 300,
+    "cpu": 1,
+    "memoryMb": 2048,
+    "network": false
+  },
+  "security": {
+    "classification": 1
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-12T18:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "syft",
+          "version": "1.x"
+        }
+      ]
+    },
+    "component": {
+      "type": "container",
+      "name": "registry.payandalab.com/adapters/build123d-mass:0.1.0",
+      "properties": [
+        {
+          "name": "payanda:defaultUsage",
+          "value": "link"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "python",
+      "version": "3.12.8",
+      "licenses": [
+        {
+          "expression": "PSF-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "payanda-adapter-sdk",
+      "version": "0.1.0",
+      "licenses": [
+        {
+          "expression": "LicenseRef-Payanda-Proprietary"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "build123d",
+      "version": "0.9.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "cadquery-ocp",
+      "version": "7.8.1.1",
+      "licenses": [
+        {
+          "expression": "LGPL-2.1-only WITH OCCT-exception-1.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "numpy",
+      "version": "2.1.3",
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "anytree",
+      "version": "2.12.1",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "certifi",
+      "version": "2024.8.30",
+      "licenses": [
+        {
+          "expression": "MPL-2.0"
+        }
+      ]
+    }
+  ]
+}

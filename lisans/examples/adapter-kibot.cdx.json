@@ -1,0 +1,103 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-12T18:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "syft",
+          "version": "1.x"
+        }
+      ]
+    },
+    "component": {
+      "type": "container",
+      "name": "registry.payandalab.com/adapters/kibot:0.1.0",
+      "properties": [
+        {
+          "name": "payanda:defaultUsage",
+          "value": "process"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "payanda-adapter-sdk",
+      "version": "0.1.0",
+      "licenses": [
+        {
+          "expression": "LicenseRef-Payanda-Proprietary"
+        }
+      ],
+      "properties": [
+        {
+          "name": "payanda:usage",
+          "value": "link"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "python",
+      "version": "3.12.8",
+      "licenses": [
+        {
+          "expression": "PSF-2.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "payanda:usage",
+          "value": "link"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "kicad",
+      "version": "10.0.0",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "kibot",
+      "version": "1.8.5",
+      "licenses": [
+        {
+          "expression": "AGPL-3.0-only"
+        }
+      ],
+      "properties": [
+        {
+          "name": "payanda:modified",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pyyaml",
+      "version": "6.0.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "payanda:usage",
+          "value": "link"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "contractVersion": "1.0",
+  "jobId": "pyd:payanda:Run:01JF3K9B5C7D9E1F3G5H7J9K1M",
+  "adapter": {
+    "name": "mass-rollup",
+    "version": "0.1.0",
+    "image": "registry.payandalab.com/adapters/mass-rollup:0.1.0@sha256:f8f8d69ef61d07ae61c39f3f8825fcaba90d1e21b9d68216ef592a6a2e72e45e"
+  },
+  "trigger": {
+    "kind": "change",
+    "by": "orkestrator",
+    "changeRef": "pyd:payanda:Run:01JF3K8M2Q7R9T4V6W8X0Y2Z3A"
+  },
+  "model": {
+    "project": "PayandaCore",
+    "commit": "06aa6bd2-aabd-4405-a87c-56f1f72ab7b4",
+    "file": "PanBasligi.sysml"
+  },
+  "subject": {
+    "qualifiedName": "PanBasligiModel::PanUnit",
+    "partNumber": "PYD-PAN-0001"
+  },
+  "inputs": {
+    "govdeMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Govde::massComputed"
+      },
+      "value": {
+        "value": 0.482,
+        "unit": "kg"
+      },
+      "source": "computed"
+    },
+    "govdeQty": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::govde"
+      },
+      "value": {
+        "value": 1,
+        "unit": "1"
+      },
+      "source": "budget"
+    },
+    "donerTablaMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::DonerTabla::massBudget"
+      },
+      "value": {
+        "value": 0.2,
+        "unit": "kg"
+      },
+      "source": "budget"
+    },
+    "donerTablaQty": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::donerTabla"
+      },
+      "value": {
+        "value": 1,
+        "unit": "1"
+      },
+      "source": "budget"
+    },
+    "reduktorMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Reduktor::massBudget"
+      },
+      "value": {
+        "value": 0.25,
+        "unit": "kg"
+      },
+      "source": "budget"
+    },
+    "reduktorQty": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::reduktor"
+      },
+      "value": {
+        "value": 1,
+        "unit": "1"
+      },
+      "source": "budget"
+    },
+    "motorMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::AdimMotoru::massBudget"
+      },
+      "value": {
+        "value": 0.28,
+        "unit": "kg"
+      },
+      "source": "budget"
+    },
+    "motorQty": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::motor"
+      },
+      "value": {
+        "value": 1,
+        "unit": "1"
+      },
+      "source": "budget"
+    },
+    "surucuKartMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::SurucuKart::massBudget"
+      },
+      "value": {
+        "value": 0.06,
+        "unit": "kg"
+      },
+      "source": "budget"
+    },
+    "surucuKartQty": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::surucuKart"
+      },
+      "value": {
+        "value": 1,
+        "unit": "1"
+      },
+      "source": "budget"
+    },
+    "rulmanMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::Rulman::massBudget"
+      },
+      "value": {
+        "value": 0.04,
+        "unit": "kg"
+      },
+      "source": "budget"
+    },
+    "rulmanQty": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::rulman"
+      },
+      "value": {
+        "value": 2,
+        "unit": "1"
+      },
+      "source": "budget"
+    },
+    "konnektorMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanKonnektor::massBudget"
+      },
+      "value": {
+        "value": 0.02,
+        "unit": "kg"
+      },
+      "source": "budget"
+    },
+    "konnektorQty": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::konnektor"
+      },
+      "value": {
+        "value": 2,
+        "unit": "1"
+      },
+      "source": "budget"
+    }
+  },
+  "outputs": {
+    "totalMass": {
+      "ref": {
+        "qualifiedName": "PanBasligiModel::PanUnit::massComputed"
+      },
+      "unit": "kg",
+      "writeAs": "computed"
+    }
+  },
+  "verifications": [
+    {
+      "case": {
+        "qualifiedName": "PanBasligiModel::kutleDogrulama",
+        "shortName": "PAN-VC-007"
+      },
+      "requirement": {
+        "qualifiedName": "PanBasligiModel::totalMass",
+        "shortName": "PAN-007"
+      },
+      "criterion": {
+        "output": "totalMass",
+        "op": "<=",
+        "limit": {
+          "value": 1.5,
+          "unit": "kg"
+        },
+        "inconclusiveBand": 0.02
+      }
+    }
+  ],
+  "limits": {
+    "timeoutSec": 60,
+    "network": false
+  },
+  "security": {
+    "classification": 1
+  }
+}

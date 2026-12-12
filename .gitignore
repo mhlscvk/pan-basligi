@@ -1,0 +1,6 @@
+.dogrulama-calisma/
+payanda-dogrulama/
+__pycache__/
+*.fmu
+*.elf
+ramp.h

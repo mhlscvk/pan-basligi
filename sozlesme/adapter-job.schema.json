@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://payandalab.com/schemas/adapter-job/1.0.0",
+  "title": "Payanda adaptör işi",
+  "description": "Orkestratörün bir araç adaptörüne (build123d, Renode, FMPy, KiCad/KiBot, CalculiX ...) verdiği iş. Adaptör model kimliklerini bilmek zorunda değildir: girdi ve çıktılara işin içindeki yerel bağlama adlarıyla erişir; adları model elemanlarına orkestratör eşler.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "jobId", "adapter", "trigger", "model", "subject", "inputs", "outputs", "verifications", "limits", "security"],
+  "properties": {
+    "contractVersion": { "const": "1.0" },
+    "jobId": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/runId" },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "image"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+        "version": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/semver" },
+        "image": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/imageRef" }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "by"],
+      "properties": {
+        "kind": { "enum": ["manual", "change", "baseline", "schedule"] },
+        "by": { "type": "string", "description": "Kullanıcı ya da servis kimliği." },
+        "changeRef": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/threadId" },
+        "suspectEdges": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "model": {
+      "description": "İşin dayandığı model durumu; sonuç bu commit'e bağlanır.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "commit"],
+      "properties": {
+        "project": { "type": "string" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f-]{36}$" },
+        "file": { "type": "string" }
+      }
+    },
+    "subject": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" },
+    "inputs": {
+      "description": "Girdi parametreleri: yerel ad -> model başvurusu + değer + kaynak.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,40}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "value", "source"],
+        "properties": {
+          "ref": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" },
+          "value": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/value" },
+          "source": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/valueSource" }
+        }
+      }
+    },
+    "artifactsIn": {
+      "description": "Girdi dosyaları (STEP, KiCad projesi, firmware ELF, FMU ...); içerik hash'i ile sabitlenir.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "uri", "sha256"],
+        "properties": {
+          "role": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+          "uri": { "type": "string" },
+          "sha256": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/sha256" },
+          "describes": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" }
+        }
+      }
+    },
+    "outputs": {
+      "description": "Beklenen çıktılar: yerel ad -> modele geri yazılacak hedef. writeAs yalnızca çekirdeğin yazma hakları (computed, measured) olabilir.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,40}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "writeAs"],
+        "properties": {
+          "ref": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" },
+          "unit": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/unit" },
+          "writeAs": { "enum": ["computed", "measured"] }
+        }
+      }
+    },
+    "verifications": {
+      "description": "Bu koşunun hüküm vereceği doğrulama vakaları.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case", "requirement"],
+        "properties": {
+          "case": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" },
+          "requirement": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/ref" },
+          "criterion": {
+            "description": "Gereksinimin require constraint'inin makine okunur kopyası: <çıktı adı> <op> <sınır>.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["output", "op", "limit"],
+            "properties": {
+              "output": { "type": "string" },
+              "op": { "enum": ["<=", "<", ">=", ">", "=="] },
+              "limit": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/value" },
+              "inconclusiveBand": {
+                "description": "Sınıra bu oranda yakın sonuç 'inconclusive' sayılır (ör. 0.02 = %2), model belirsizliği için.",
+                "type": "number", "minimum": 0, "maximum": 0.5
+              }
+            }
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timeoutSec"],
+      "properties": {
+        "timeoutSec": { "type": "integer", "minimum": 1, "maximum": 86400 },
+        "cpu": { "type": "number", "minimum": 0.1 },
+        "memoryMb": { "type": "integer", "minimum": 64 },
+        "network": { "const": false, "description": "Adaptör koşusu ağsızdır; gereken her şey işte ve girdi dosyalarındadır." }
+      }
+    },
+    "security": { "$ref": "https://payandalab.com/schemas/ids/1.0.0#/$defs/securityLabel" }
+  }
+}

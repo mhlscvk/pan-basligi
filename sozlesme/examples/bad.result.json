@@ -1,0 +1,50 @@
+{
+  "contractVersion": "1.0",
+  "jobId": "pyd:payanda:Run:01JF3K9B5C7D9E1F3G5H7J9K1N",
+  "adapter": {
+    "name": "mass-rollup",
+    "version": "0.2.0"
+  },
+  "status": "timeout",
+  "startedAt": "2026-12-12T17:51:00Z",
+  "finishedAt": "2026-12-12T17:50:00Z",
+  "outputs": {
+    "totalMass": {
+      "value": 1.39,
+      "unit": "g"
+    },
+    "extra": {
+      "value": 1,
+      "unit": "1"
+    }
+  },
+  "verdicts": [
+    {
+      "case": {
+        "qualifiedName": "PanBasligiModel::kutleDogrulama"
+      },
+      "result": "passed"
+    },
+    {
+      "case": {
+        "qualifiedName": "PanBasligiModel::modalDogrulama"
+      },
+      "result": "failed"
+    }
+  ],
+  "artifactsOut": [
+    {
+      "role": "step",
+      "path": "../etc/out.step",
+      "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "format": "STEP AP242"
+    }
+  ],
+  "environment": {
+    "image": "registry.payandalab.com/adapters/build123d-mass:0.1.0@sha256:773c59c298aced7ee99195134f0c6483565c8d102f01c70618f1467e437840f5",
+    "tools": {}
+  },
+  "security": {
+    "classification": 0
+  }
+}

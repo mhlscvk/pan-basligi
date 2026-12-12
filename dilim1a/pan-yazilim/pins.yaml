@@ -1,0 +1,5 @@
+# Firmware'in bildirdiği sinyal -> MCU bacağı haritası (kart ile tutarlılık PAN-VC-010'da denetlenir)
+pins:
+  STEP: PA0
+  DIR: PA1
+  EN: PA2

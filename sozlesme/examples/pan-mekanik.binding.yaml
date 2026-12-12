@@ -1,0 +1,33 @@
+bindingVersion: '1.0'
+repo: mhlscvk/pan-mekanik
+domain: mechanical
+model:
+  project: PayandaCore
+  package: PanBasligiModel
+artifacts:
+- path: govde.py
+  format: build123d-py
+  describes:
+    qualifiedName: PanBasligiModel::Govde
+    partNumber: PYD-PAN-0010
+  adapter: build123d-mass
+  params:
+    length: envelopeLength
+    width: envelopeWidth
+    height: envelopeHeight
+    material: material
+- path: doner_tabla.py
+  format: build123d-py
+  describes:
+    qualifiedName: PanBasligiModel::DonerTabla
+    partNumber: PYD-PAN-0011
+  adapter: build123d-mass
+  params:
+    diameter: envelopeLength
+    thickness: envelopeHeight
+    material: material
+- path: montaj/pan_montaj.FCStd
+  format: FCStd
+  describes:
+    qualifiedName: PanBasligiModel::PanUnit
+    partNumber: PYD-PAN-0001

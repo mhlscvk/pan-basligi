@@ -1,0 +1,109 @@
+[DOCUMENT]
+TITLE: Pan başlığı gereksinimleri (PanBasligiModel)
+OPTIONS:
+  ENABLE_MID: False
+
+[TEXT]
+STATEMENT: >>>
+Bu belge SysML v2 modelinden otomatik üretilmiştir; düzenlemeyi modelde yapın.
+<<<
+
+[REQUIREMENT]
+UID: PAN-001
+TITLE: RepeatabilityReq
+STATEMENT: >>>
+Konumlama tekrarlanabilirliği ±0,1° veya daha iyi olmalıdır.
+<<<
+COMMENT: >>>
+Ölçüt: repeatabilityDeg <= 0.1. Tahsis: unit. Doğrulama: -.
+<<<
+
+[REQUIREMENT]
+UID: PAN-002
+TITLE: SlewTimeReq
+STATEMENT: >>>
+2 kg faydalı yükle 90° dönüş en fazla 1,0 s'de tamamlanmalıdır.
+<<<
+COMMENT: >>>
+Ölçüt: slewTime90 <= 1 [s]. Tahsis: unit. Doğrulama: PAN-VC-002.
+<<<
+
+[REQUIREMENT]
+UID: PAN-003
+TITLE: ThermalReq
+STATEMENT: >>>
+Ünite -20 ile +55 °C arasında çalışmalı; sürücü bileşen sıcaklığı 85 °C'yi aşmamalıdır.
+<<<
+COMMENT: >>>
+Ölçüt: maxComponentTempC <= 85. Tahsis: unit.surucuKart. Doğrulama: -.
+<<<
+
+[REQUIREMENT]
+UID: PAN-004
+TITLE: StiffnessReq
+STATEMENT: >>>
+Gövdenin ilk doğal frekansı en az 80 Hz olmalıdır.
+<<<
+COMMENT: >>>
+Ölçüt: firstNaturalFrequency >= 80 [Hz]. Tahsis: unit.govde. Doğrulama: PAN-VC-004.
+<<<
+
+[REQUIREMENT]
+UID: PAN-005
+TITLE: PowerReq
+STATEMENT: >>>
+24 V DC beslemede ortalama güç tüketimi en fazla 15 W olmalıdır.
+<<<
+COMMENT: >>>
+Ölçüt: powerBudget <= 15 [W]. Tahsis: unit. Doğrulama: -.
+<<<
+
+[REQUIREMENT]
+UID: PAN-006
+TITLE: LatencyReq
+STATEMENT: >>>
+Komut alımı ile hareket başlangıcı arasındaki gecikme en fazla 10 ms olmalıdır.
+<<<
+COMMENT: >>>
+Ölçüt: commandLatency <= 0.01 [s]. Tahsis: unit.firmware. Doğrulama: PAN-VC-006.
+<<<
+
+[REQUIREMENT]
+UID: PAN-007
+TITLE: MassReq
+STATEMENT: >>>
+Ünitenin toplam kütlesi 1,5 kg'ı geçmemelidir.
+<<<
+COMMENT: >>>
+Ölçüt: massBudget <= 1.5 [kg]. Tahsis: unit. Doğrulama: PAN-VC-007.
+<<<
+
+[REQUIREMENT]
+UID: PAN-008
+TITLE: StepGenerationReq
+STATEMENT: >>>
+Firmware, 90° dönüşün STEP profilini (zamanlayıcıyla, 1/16 mikro adımda) eksiksiz üretmeli; CPU yükü %50'yi aşmamalıdır. Türetilmiş gereksinim (PAN-002).
+<<<
+COMMENT: >>>
+Ölçüt: stepCpuLoad <= 0.5. Tahsis: unit.firmware. Doğrulama: PAN-VC-008.
+<<<
+
+[REQUIREMENT]
+UID: PAN-009
+TITLE: LoadAngleReq
+STATEMENT: >>>
+Açık çevrim dönüşte motor yük açısı payı en az %40 olmalıdır (en büyük elektriksel yük açısı ≤ 54°); adım kaybı olmamalıdır. Türetilmiş gereksinim (PAN-002).
+<<<
+COMMENT: >>>
+Ölçüt: loadAngleMargin >= 0.4. Tahsis: unit. Doğrulama: PAN-VC-009.
+<<<
+
+[REQUIREMENT]
+UID: PAN-010
+TITLE: BoardConsistencyReq
+STATEMENT: >>>
+Sürücü kartının şeması, parça listesi ve kart dış hattı modelle ve firmware pin haritasıyla tutarlı olmalıdır (uyumsuzluk sayısı 0).
+<<<
+COMMENT: >>>
+Ölçüt: boardMismatch <= 0. Tahsis: unit.surucuKart. Doğrulama: PAN-VC-010.
+<<<

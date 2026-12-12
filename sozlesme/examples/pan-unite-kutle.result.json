@@ -1,0 +1,39 @@
+{
+  "contractVersion": "1.0",
+  "jobId": "pyd:payanda:Run:01JF3K9B5C7D9E1F3G5H7J9K1M",
+  "adapter": {
+    "name": "mass-rollup",
+    "version": "0.1.0"
+  },
+  "status": "succeeded",
+  "startedAt": "2026-12-12T17:50:21Z",
+  "finishedAt": "2026-12-12T17:50:21Z",
+  "outputs": {
+    "totalMass": {
+      "value": 1.392,
+      "unit": "kg"
+    }
+  },
+  "verdicts": [
+    {
+      "case": {
+        "qualifiedName": "PanBasligiModel::kutleDogrulama",
+        "shortName": "PAN-VC-007"
+      },
+      "result": "passed",
+      "margin": 0.072,
+      "message": "Toplam 1.392 kg <= 1.5 kg (gövde hesaplanan, diğerleri bütçe)"
+    }
+  ],
+  "artifactsOut": [],
+  "environment": {
+    "image": "registry.payandalab.com/adapters/mass-rollup:0.1.0@sha256:f8f8d69ef61d07ae61c39f3f8825fcaba90d1e21b9d68216ef592a6a2e72e45e",
+    "tools": {
+      "python": "3.12"
+    },
+    "inputsHash": "1163291069a97f4cce4dd96ad02620fd464aa894bcda95f230233d8e532cca56"
+  },
+  "security": {
+    "classification": 1
+  }
+}

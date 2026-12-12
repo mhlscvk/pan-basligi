@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://payandalab.com/schemas/ids/1.0.0",
+  "title": "Payanda ortak kimlik şeması",
+  "description": "Platformdaki tüm sözleşmelerin (adaptör işi, adaptör sonucu, depo bağlama dosyası) kullandığı kimlik ve değer tanımları. Bir nesnenin tek doğruluk kaynağı thread kimliğidir; insanlar için tutamaçlar (nitelikli ad, parça numarası, gereksinim kısa adı) ayrıca taşınır.",
+  "$defs": {
+    "tenant": {
+      "description": "Kiracı kısa adı. Kendi kullanımımız: payanda.",
+      "type": "string",
+      "pattern": "^[a-z0-9-]{2,32}$"
+    },
+    "threadId": {
+      "description": "pyd:<kiracı>:<Tip>:<anahtar>. Sistem modelinde doğan elemanlarda anahtar SysML v2 eleman UUID'sidir; diğerlerinde ULID. thread-db/01_thread_schema.sql ile aynı desen.",
+      "type": "string",
+      "pattern": "^pyd:[a-z0-9-]+:[A-Za-z]+:[A-Za-z0-9-]+$"
+    },
+    "runId": {
+      "description": "Adaptör koşusu kimliği: pyd:<kiracı>:Run:<ULID>. ULID zamana göre sıralanır.",
+      "type": "string",
+      "pattern": "^pyd:[a-z0-9-]+:Run:[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "qualifiedName": {
+      "description": "SysML v2 nitelikli adı, ör. PanBasligiModel::Govde::massBudget. İnsan okur; yeniden adlandırmada değişebilir, bu yüzden tek başına kalıcı kimlik sayılmaz.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)+$"
+    },
+    "partNumber": {
+      "description": "plm parça numarası: PYD-<3 harf>-<4 rakam>, ör. PYD-PAN-0010. Kiracı şablonu değiştirebilir; bu varsayılan desendir.",
+      "type": "string",
+      "pattern": "^PYD-[A-Z]{3}-[0-9]{4}$"
+    },
+    "requirementShortName": {
+      "description": "Gereksinim ve doğrulama vakası kısa adı, ör. PAN-007, PAN-VC-007.",
+      "type": "string",
+      "pattern": "^[A-Z]{2,5}-(VC-)?[0-9]{3}$"
+    },
+    "ref": {
+      "description": "Bir model elemanına başvuru. Orkestratör işi oluştururken threadId'yi doldurur; elle yazılan örneklerde yalnızca nitelikli ad yeterlidir.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "threadId": { "$ref": "#/$defs/threadId" },
+        "qualifiedName": { "$ref": "#/$defs/qualifiedName" },
+        "shortName": { "$ref": "#/$defs/requirementShortName" },
+        "partNumber": { "$ref": "#/$defs/partNumber" }
+      },
+      "anyOf": [
+        { "required": ["threadId"] },
+        { "required": ["qualifiedName"] }
+      ]
+    },
+    "unit": {
+      "description": "SI birim sembolü (SysML v2 SI kütüphanesindeki gibi). Birimsiz sayılar için '1'.",
+      "type": "string",
+      "enum": ["1", "kg", "g", "m", "mm", "s", "ms", "Hz", "W", "V", "A", "°C", "K", "N", "N*m", "rad", "deg", "rad/s", "deg/s", "Pa", "MPa", "J", "B"]
+    },
+    "value": {
+      "description": "Bir parametre değeri. Nicelikte unit zorunludur.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {
+        "value": { "type": ["number", "string", "boolean", "integer"] },
+        "unit": { "$ref": "#/$defs/unit" }
+      },
+      "if": { "properties": { "value": { "type": "number" } } },
+      "then": { "required": ["value", "unit"] }
+    },
+    "valueSource": {
+      "description": "PayandaCore::ValueSourceKind ile aynı.",
+      "enum": ["budget", "computed", "measured"]
+    },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "imageRef": {
+      "description": "Kapsayıcı imajı; digest ile sabitlenir (tekrarlanabilirlik ve lisans izlenebilirliği için).",
+      "type": "string",
+      "pattern": "^[a-z0-9./_-]+(:[A-Za-z0-9._-]+)?@sha256:[a-f0-9]{64}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "relativePath": {
+      "description": "Depo ya da koşu deposu içinde göreli yol; mutlak yol ve '..' yasak.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$"
+    },
+    "datetime": { "type": "string", "format": "date-time" },
+    "securityLabel": {
+      "description": "Nesne düzeyi güvenlik etiketi; sonuç, işin etiketini devralır.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification"],
+      "properties": {
+        "classification": { "type": "integer", "minimum": 1 },
+        "compartments": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    }
+  }
+}

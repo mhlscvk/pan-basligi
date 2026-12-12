@@ -1,0 +1,36 @@
+name: dogrulama
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  dogrula:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Araçları kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi kicad make
+          pip install -r requirements.txt
+      - name: Renode kur
+        run: |
+          mkdir -p "$RUNNER_TEMP/rn"
+          curl -fsSL -o "$RUNNER_TEMP/rn/renode.tar.gz" https://github.com/renode/renode/releases/download/v1.15.3/renode-1.15.3.linux-portable.tar.gz
+          tar -xzf "$RUNNER_TEMP/rn/renode.tar.gz" -C "$RUNNER_TEMP/rn"
+          echo "PAYANDA_RENODE=$(ls -d "$RUNNER_TEMP"/rn/renode_*_portable)/renode" >> "$GITHUB_ENV"
+      - name: Doğrulama döngüsünü koştur
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python3 dilim1a/ci_calistir.py payanda-dogrulama
+      - name: Sonucu Payanda için yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: payanda-dogrulama
+          path: payanda-dogrulama/
+          if-no-files-found: warn

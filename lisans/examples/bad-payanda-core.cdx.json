@@ -1,0 +1,111 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-12T18:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "syft",
+          "version": "1.x"
+        }
+      ]
+    },
+    "component": {
+      "type": "container",
+      "name": "registry.payandalab.com/core/thread:0.1.0",
+      "properties": [
+        {
+          "name": "payanda:defaultUsage",
+          "value": "link"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "payanda-thread",
+      "version": "0.1.0",
+      "licenses": [
+        {
+          "expression": "LicenseRef-Payanda-Proprietary"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "kicad",
+      "version": "10.0.0",
+      "licenses": [
+        {
+          "expression": "GPL-3.0-or-later"
+        }
+      ],
+      "properties": [
+        {
+          "name": "payanda:usage",
+          "value": "link"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "openmodelica",
+      "version": "1.25.0",
+      "licenses": [
+        {
+          "expression": "AGPL-3.0-only"
+        }
+      ],
+      "properties": [
+        {
+          "name": "payanda:usage",
+          "value": "process"
+        },
+        {
+          "name": "payanda:modified",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "some-kv-store",
+      "version": "7.2.0",
+      "licenses": [
+        {
+          "expression": "BUSL-1.1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "mystery-lib",
+      "version": "0.3.0",
+      "licenses": []
+    },
+    {
+      "type": "library",
+      "name": "dual-lib",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "expression": "GPL-2.0-only OR MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "calculix-ccx",
+      "version": "2.22",
+      "licenses": [
+        {
+          "expression": "GPL-2.0-or-later"
+        }
+      ]
+    }
+  ]
+}

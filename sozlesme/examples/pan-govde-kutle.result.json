@@ -1,0 +1,41 @@
+{
+  "contractVersion": "1.0",
+  "jobId": "pyd:payanda:Run:01JF3K8M2Q7R9T4V6W8X0Y2Z3A",
+  "adapter": {
+    "name": "build123d-mass",
+    "version": "0.1.0"
+  },
+  "status": "succeeded",
+  "startedAt": "2026-12-12T17:50:02Z",
+  "finishedAt": "2026-12-12T17:50:19Z",
+  "outputs": {
+    "mass": {
+      "value": 0.482,
+      "unit": "kg"
+    }
+  },
+  "verdicts": [],
+  "artifactsOut": [
+    {
+      "role": "step",
+      "path": "out/govde.step",
+      "sha256": "909c0ee070fbec81e0124002f95b83de109f4e9550a23ab4d9918dd861516f86",
+      "format": "STEP AP242",
+      "describes": {
+        "qualifiedName": "PanBasligiModel::Govde"
+      }
+    }
+  ],
+  "log": "log.txt",
+  "environment": {
+    "image": "registry.payandalab.com/adapters/build123d-mass:0.1.0@sha256:773c59c298aced7ee99195134f0c6483565c8d102f01c70618f1467e437840f5",
+    "tools": {
+      "build123d": "0.9.1",
+      "python": "3.12"
+    },
+    "inputsHash": "7e845328a810a7c69fcca0e4289fe5da8a63de7b15e646b37a8990ef456d7189"
+  },
+  "security": {
+    "classification": 1
+  }
+}

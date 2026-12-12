@@ -1,0 +1,81 @@
+# Payanda lisans politikası (makine okunur) — v1.0, 2026-12-12
+# license_gate.py bu dosyayı okur. Açıklama: README.md
+
+policyVersion: "1.0"
+
+# Kullanım biçimleri
+usages:
+  link:    "Payanda koduna kütüphane olarak içe aktarılır / bağlanır (aynı süreç)"
+  process: "Ayrı süreç ya da ayrı kapsayıcı olarak çağrılır (CLI, adaptör imajı); kod bağlanmaz"
+  service: "Ağ üzerinden ayrı servis olarak çalışır (ör. PostgreSQL)"
+  dev:     "Yalnız geliştirme/CI aracı; ürünle dağıtılmaz, SaaS'ta sunulmaz"
+
+categories:
+  permissive:
+    description: "İzin verici. Telif ve lisans metni NOTICE dosyasında korunur."
+    allowed: [link, process, service, dev]
+  weak-copyleft:
+    description: "Zayıf copyleft. Kütüphanenin kendisi değiştirilirse değişiklik yayımlanır; dinamik bağlama ya da değiştirilebilir Python paketi olarak kullanılır."
+    allowed: [link, process, service, dev]
+    requires: [unmodified-or-published]
+  strong-copyleft:
+    description: "Güçlü copyleft. Payanda koduna bağlanmaz; yalnız ayrı süreç. Müşteriye dağıtımda (yerinde kurulum) kaynak teklifi verilir."
+    allowed: [process, service, dev]
+    requires: [source-offer-on-distribution]
+  network-copyleft:
+    description: "Ağ copyleft (AGPL). Karar 10: değiştirmeden, ayrı kapsayıcıda. Değişiklik yapılırsa SaaS kullanıcılarına kaynak sunmak gerekir; bu yüzden değişiklik yasak."
+    allowed: [process, service, dev]
+    requires: [unmodified, source-offer-on-distribution]
+  forbidden:
+    description: "Kaynak-erişilebilir ama açık kaynak olmayan ya da lisansı bilinmeyen. Kullanılmaz."
+    allowed: []
+
+licenses:
+  # izin verici
+  MIT: permissive
+  BSD-2-Clause: permissive
+  BSD-3-Clause: permissive
+  Apache-2.0: permissive
+  ISC: permissive
+  Zlib: permissive
+  PostgreSQL: permissive
+  PSF-2.0: permissive
+  Python-2.0: permissive
+  Unlicense: permissive
+  CC0-1.0: permissive
+  # zayıf copyleft
+  LGPL-2.1-only: weak-copyleft
+  LGPL-2.1-or-later: weak-copyleft
+  LGPL-3.0-only: weak-copyleft
+  LGPL-3.0-or-later: weak-copyleft
+  MPL-2.0: weak-copyleft
+  EPL-2.0: weak-copyleft
+  # güçlü copyleft
+  GPL-2.0-only: strong-copyleft
+  GPL-2.0-or-later: strong-copyleft
+  GPL-3.0-only: strong-copyleft
+  GPL-3.0-or-later: strong-copyleft
+  # ağ copyleft
+  AGPL-3.0-only: network-copyleft
+  AGPL-3.0-or-later: network-copyleft
+  # yasak
+  SSPL-1.0: forbidden
+  BUSL-1.1: forbidden
+  Elastic-2.0: forbidden
+  Commons-Clause: forbidden
+  NOASSERTION: forbidden
+  NONE: forbidden
+  # Payanda'nın kendi kodu (lisans kararı Faz 5 hukuki incelemede)
+  LicenseRef-Payanda-Proprietary: permissive
+
+# SPDX istisnaları: temel lisansın kategorisini değiştirmez, kaydedilir.
+exceptions:
+  OCCT-exception-1.0: "OCCT başlık dosyalarından gelen nesne kodu serbest (LGPL-2.1'e ek)"
+  Classpath-exception-2.0: "Bağlanan kod GPL'e tabi olmaz"
+  LLVM-exception: "Apache-2.0 ek istisnası"
+
+# Çıktılar: aracın lisansı, ürettiği dosyaya geçmez (aşağıdaki istisnalar dışında).
+outputs:
+  default: "Kullanıcının girdisinden üretilen çıktı (STEP, Gerber, sonuç dosyası) kullanıcınındır."
+  special:
+    OpenModelica-FMU: "FMU içindeki çalışma zamanı kodu 'OpenModelica Run-Time System' lisansındadır; BSD-3 seçeneği kullanılır, FMU ile BSD-3 metni dağıtılır."

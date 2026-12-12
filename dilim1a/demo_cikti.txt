@@ -1,0 +1,30 @@
+
+=== 1. tur: duvar 3 mm
+  Govde            build123d-mass  koşu ...6ZH360F7  koşuldu   0.5005 kg  -
+  PanUnit toplam   mass-rollup     koşu ...P9H9SYMC  koşuldu   1.4105 kg  PAN-VC-007: passed (pay %6.0)  [hesaplanan pay %35]
+
+=== 2. tur: duvar 4 mm
+  Govde            build123d-mass  koşu ...J4GCTZR9  koşuldu   0.6582 kg  -
+  PanUnit toplam   mass-rollup     koşu ...V2H6WPMA  koşuldu   1.5682 kg  PAN-VC-007: failed (pay %-4.5)  [hesaplanan pay %42]
+
+=== 3. tur: değişiklik yok
+  Govde            build123d-mass  koşu ...J4GCTZR9  ÖNBELLEK  0.6582 kg  -
+  PanUnit toplam   mass-rollup     koşu ...V2H6WPMA  ÖNBELLEK  1.5682 kg  PAN-VC-007: failed (pay %-4.5)  [hesaplanan pay %42]
+  model değişti mi: False
+
+=== 4. tur: duvar tekrar 3 mm
+  Govde            build123d-mass  koşu ...6ZH360F7  ÖNBELLEK  0.5005 kg  -
+  PanUnit toplam   mass-rollup     koşu ...P9H9SYMC  ÖNBELLEK  1.4105 kg  PAN-VC-007: passed (pay %6.0)  [hesaplanan pay %35]
+  1. turdaki modelle özdeş mi: True
+
+=== 1. turda modelde değişen satırlar (başlangıç -> geri yazılmış)
+  +        attribute massComputed : MassValue = 1.4105 [kg] {
+  +            @ValueSource { source = ValueSourceKind::computed; sourceRef = "pyd:payanda:Run:01M9NQ6KZV8K7HJ043P9H9SYMC"; recordedAt = "2026-12-12T18:10:48Z"; }
+  +        }
+  +        attribute massComputed : MassValue = 0.5005 [kg] {
+  +            @ValueSource { source = ValueSourceKind::computed; sourceRef = "pyd:payanda:Run:01M9NQ6JF09PQQJX0A6ZH360F7"; recordedAt = "2026-12-12T18:10:48Z"; }
+  +        }
+  -    verification kutleDogrulama : KutleDogrulama;
+  +    verification kutleDogrulama : KutleDogrulama {
+  +        @Evidence { result = EvidenceResult::passed; producedBy = "payanda-orkestrator"; runRef = "pyd:payanda:Run:01M9NQ6KZV8K7HJ043P9H9SYMC"; producedAt = "2026-12-12T18:10:48Z"; }
+  +    }
