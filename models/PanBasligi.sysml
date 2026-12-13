@@ -78,7 +78,7 @@ package PanBasligiModel {
     requirement stiffness : StiffnessReq;
     requirement power : PowerReq;
     requirement latency : LatencyReq;
-    requirement totalMass : MassReq;
+    requirement panKutleSarti : MassReq;
     requirement stepGeneration : StepGenerationReq;
     requirement loadAngle : LoadAngleReq;
     requirement boardConsistency : BoardConsistencyReq;
@@ -256,7 +256,7 @@ package PanBasligiModel {
     satisfy stiffness by unit.govde;
     satisfy power by unit;
     satisfy latency by unit.firmware;
-    satisfy totalMass by unit;
+    satisfy panKutleSarti by unit;
     satisfy stepGeneration by unit.firmware;
     satisfy loadAngle by unit;
     satisfy boardConsistency by unit.surucuKart;
@@ -292,7 +292,7 @@ package PanBasligiModel {
     verification def <'PAN-VC-007'> KutleDogrulama {
         doc /* build123d/FreeCAD kütle hesabı; tartımla doğrulama. */
         subject target : PanUnit;
-        objective { verify totalMass; }
+        objective { verify panKutleSarti; }
     }
 
     verification def <'PAN-VC-008'> StepUretimiDogrulama {
