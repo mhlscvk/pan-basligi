@@ -26,6 +26,10 @@ jobs:
       - name: Doğrulama döngüsünü koştur
         env:
           QT_QPA_PLATFORM: offscreen
+          # Canlı model: token sırdır (salt okuma, sysml-api:read), proje kimliği sır değildir.
+          # İkisi de yoksa (ör. fork'tan PR) depodaki kopya kullanılır ve commit bildirilmez.
+          PAYANDA_SYSML_TOKEN: ${{ secrets.PAYANDA_SYSML_TOKEN }}
+          PAYANDA_SYSML_PROJECT: ${{ vars.PAYANDA_SYSML_PROJECT }}
         run: python3 dilim1a/ci_calistir.py payanda-dogrulama
       - name: Sonucu Payanda için yükle
         if: always()
