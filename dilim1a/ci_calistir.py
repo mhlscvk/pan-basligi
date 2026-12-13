@@ -17,6 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import canli_model  # noqa: E402
 from orchestrator import Orchestrator  # noqa: E402
 
 out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "payanda-dogrulama")
@@ -29,7 +30,16 @@ shutil.copytree(HERE / "pan-yazilim", fw)
 sim = work / "sim"
 shutil.copytree(HERE / "pan-simulasyon", sim)
 subprocess.run(["make", "-C", str(sim)], check=True)   # PanSlew.fmu
-src = (ROOT / "models/PanBasligi.sysml").read_text(encoding="utf-8")
+canli = None
+if canli_model.yapilandirildi():
+    # Karar (13 Aralık 2026): CI canlı modeli Systemodel'den çeker ve koştuğu commit'i bildirir.
+    # Hata sessizce depodaki kopyaya düşmez: yanlış modelle üretilmiş kanıt, kanıt yokluğundan kötüdür.
+    canli = canli_model.cek()
+    src = canli["metin"]
+    print(f"canlı model: commit {canli['commit'][:8]} ({canli['olusma']})")
+else:
+    src = (ROOT / "models/PanBasligi.sysml").read_text(encoding="utf-8")
+    print("uyarı: PAYANDA_SYSML_TOKEN/PROJECT yok; depodaki model kopyasıyla koşuluyor (commit bildirilmez)")
 o = Orchestrator(work / "o", HERE / "pan-mekanik", sim_repo_dir=sim, fw_repo_dir=fw,
                  build_firmware=True, elec_repo_dir=ROOT / "dilim1b/pan-elektronik",
                  isolate_network=os.environ.get("PAYANDA_AGSIZ", "0") == "1")
@@ -49,6 +59,9 @@ ozet = {
     "modelSha256": hashlib.sha256(src.encode("utf-8")).hexdigest(),
     "adimlar": steps,
 }
+if canli:
+    ozet["modelCommit"] = canli["commit"]
+    ozet["modelCommitCreated"] = canli["olusma"]
 (out / "ozet.json").write_text(json.dumps(ozet, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 bad = [s for s in steps if s["durum"] not in ("succeeded", "atlandı")]
 print(f"{len(steps)} adım, {len(bad)} hatalı")
