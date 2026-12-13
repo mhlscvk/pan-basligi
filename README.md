@@ -27,3 +27,7 @@ Gerekenler: `arm-none-eabi-gcc`, `kicad-cli` (KiCad 7+), Renode 1.15.3 (`PAYANDA
 
 ## Sınırlar
 Sonuçlar benzetimdir, ölçüm değil. Motor eğrisi veri sayfası sabitlerinden hesaplanmış ideal eğridir; sürücü gerilim payı (0,9), sürtünme (0,03 N·m) ve sönüm oranı (0,1) varsayımdır. Firmware gerçek STM32G071 deposunun yerine geçmeyen bir iskelettir. KiCad şeması yer tutucu sembollerle modelden üretilmiştir (ERC/DRC koşulmadı).
+
+## Canlı model
+
+CI modeli Systemodel'den çeker: sır `PAYANDA_SYSML_TOKEN` (salt okuma, `pan-basligi-ci`, bitiş 13 Aralık 2027) ve değişken `PAYANDA_SYSML_PROJECT`. İkisi de yoksa depodaki kopya kullanılır. Kurulum: payanda-platform `docs/devir/canli-model-kurulumu.md`.
