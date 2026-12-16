@@ -5,6 +5,10 @@
   ozet.json                          kaynak commit, model özeti, adım başına durum, hüküm ve değer
   kosular/<id>/{job,result}.json     adaptör sözleşmesine göre işler ve sonuçlar
 Model bu betikle DEĞİŞTİRİLMEZ; modele kanıt yazmak Payanda'nın işidir.
+
+PAYANDA_VAKALAR (isteğe bağlı): virgülle ayrılmış test durumu kısa adları (ör. PAN-VC-007,PAN-VC-010).
+Payanda'nın sunucudaki koşucusu seçili koşumda verir; yalnızca bu durumları kapsayan işler koşar ve
+yalnızca onların hükümleri yazılır. Yoksa ya da boşsa hepsi koşar (CI'daki gibi).
 """
 import hashlib
 import json
@@ -43,7 +47,12 @@ else:
 o = Orchestrator(work / "o", HERE / "pan-mekanik", sim_repo_dir=sim, fw_repo_dir=fw,
                  build_firmware=True, elec_repo_dir=ROOT / "dilim1b/pan-elektronik",
                  isolate_network=os.environ.get("PAYANDA_AGSIZ", "0") == "1")
-_, steps = o.cycle(src)
+secili = sorted({v.strip() for v in os.environ.get("PAYANDA_VAKALAR", "").split(",") if v.strip()})
+if secili:
+    print("seçili test durumları: " + ", ".join(secili))
+_, steps = o.cycle(src, vakalar=secili or None)
+if secili and not steps:
+    print("uyarı: seçilen test durumlarının hiçbiri modeldeki bir işe karşılık gelmiyor")
 (out / "kosular").mkdir(parents=True)
 for s in steps:
     esle = [x for x in (work / "o/runs").iterdir() if x.is_dir() and x.name.endswith(s["koşu"])]

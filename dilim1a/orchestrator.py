@@ -33,6 +33,8 @@ ADAPTERS = {"build123d-mass": HERE / "adapters/build123d_mass/adapter.py",
             "renode-step": HERE / "adapters/renode_step/adapter.py",
             "fmpy-slew": HERE / "adapters/fmpy_slew/adapter.py",
             "kicad-check": HERE.parent / "dilim1b/adapters/kicad_check/adapter.py"}
+# Yazılım işleri: adaptör → işin ölçtüğü kısıt öznitelikleri (fw_job / step_job ile aynı)
+FW_ATTRS = {"renode-latency": {"commandLatency"}, "renode-step": {impact.STEP_ATTR}}
 UNIT_TYPES = {"kg": "MassValue", "s": "DurationValue", "1": "Real"}
 ADAPTER_VERSION = "0.1.0"
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -379,16 +381,41 @@ class Orchestrator:
             raise ContractError("Firmware derlenemedi: " + p.stderr[-400:])
         return args
 
+    # -- seçili test durumları --------------------------------------------------
+    @staticmethod
+    def case_shorts(m, part, attrs):
+        """Modelde konusu `part` olan ve kısıtı `attrs`'taki bir özniteliği ölçen doğrulama durumlarının kısa adları.
+        İş üreticilerinin (`*_job`) vaka seçimiyle aynı kural; işi kurmadan hangi vakaları kapsayacağını söyler."""
+        out = []
+        for vname, vdef in m.verusages.items():
+            vd = m.verdefs[vdef]
+            req = vd["verifies"]
+            rd = m.reqdefs.get(m.requsages.get(req)) if req else None
+            if vd["subject"] == part and rd and rd["constraint"] and rd["constraint"]["attr"] in attrs:
+                out.append(vd["short"])
+        return out
+
     # -- tam döngü -------------------------------------------------------------
-    def cycle(self, src, system="PanUnit"):
-        out = self._cycle(src, system)
+    def cycle(self, src, system="PanUnit", vakalar=None):
+        """`vakalar`: koşturulacak test durumlarının kısa adları (ör. PAN-VC-007). Boş ya da None ise hepsi.
+        Seçim varsa seçilen bir vakayı kapsamayan iş koşmaz (seçilen vakaya girdi veren iş, ör. toplam kütle
+        için parça kütleleri, koşar) ve işlerin `verifications` listesi seçilenlere süzülür."""
+        out = self._cycle(src, system, set(vakalar) if vakalar else None)
         self.save_elf_state()  # sonraki öngörü için: işler hangi ELF özetleriyle koştu
         return out
 
-    def _cycle(self, src, system="PanUnit"):
+    def _cycle(self, src, system="PanUnit", sec=None):
         """Model metnini alır, geri yazılmış metni ve adım özetini döndürür."""
         commit = str(uuid.uuid5(uuid.NAMESPACE_URL, sdk.sha256_bytes(src.encode())))
         steps = []
+
+        def wanted(m, part, attrs):
+            return sec is None or bool(sec & set(self.case_shorts(m, part, attrs)))
+
+        def only(job):
+            if sec is not None:
+                job["verifications"] = [v for v in job["verifications"] if v["case"].get("shortName") in sec]
+            return job
 
         def apply_mass(src, job, res, cached, label):
             ok = res["status"] == "succeeded"
@@ -424,21 +451,24 @@ class Orchestrator:
             if not self.fw_binding or fw_steps_done:
                 return src
             fw_steps_done.append(1)
+            m = modelio.read(src)
+            arts = [a for a in self.fw_binding["artifacts"] if a.get("adapter") in FW_ATTRS
+                    and wanted(m, a["describes"]["qualifiedName"].split("::")[-1], FW_ATTRS[a["adapter"]])]
+            if not arts:
+                return src
             if self.build_firmware:
                 args = self.build_fw(modelio.read(src))
                 steps.append({"adım": "PanFirmware derleme", "adaptör": "make", "koşu": "-", "önbellek": False,
                               "durum": "succeeded", "değer": None, "birim": None, "kütle_kg": None,
                               "hükümler": [], "neden": " ".join(args)})
-            for art in self.fw_binding["artifacts"]:
-                if art.get("adapter") not in ("renode-latency", "renode-step"):
-                    continue
+            for art in arts:
                 m = modelio.read(src)
                 name = art["describes"]["qualifiedName"].split("::")[-1]
                 if art["adapter"] == "renode-latency":
-                    job, res, cached = self.run_job(self.fw_job(m, art, commit))
+                    job, res, cached = self.run_job(only(self.fw_job(m, art, commit)))
                     src = apply_mass(src, job, res, cached, name + " gecikme")
                 else:
-                    job, res, cached = self.run_job(self.step_job(m, art, commit))
+                    job, res, cached = self.run_job(only(self.step_job(m, art, commit)))
                     src = apply_mass(src, job, res, cached, name + " STEP")
             return src
 
@@ -449,7 +479,9 @@ class Orchestrator:
                 if art.get("adapter") != "kicad-check":
                     continue
                 m = modelio.read(src)
-                job, res, cached = self.run_job(self.elec_job(m, art, commit, src))
+                if not wanted(m, art["describes"]["qualifiedName"].split("::")[-1], {impact.ELEC_ATTR}):
+                    continue
+                job, res, cached = self.run_job(only(self.elec_job(m, art, commit, src)))
                 src = apply_mass(src, job, res, cached, art["describes"]["qualifiedName"].split("::")[-1] + " kart")
             return src
 
@@ -460,10 +492,15 @@ class Orchestrator:
                 if art.get("adapter") != "fmpy-slew":
                     continue
                 m = modelio.read(src)
-                job, res, cached = self.run_job(self.sim_job(m, art, commit))
+                if not wanted(m, art["describes"]["qualifiedName"].split("::")[-1], set(impact.SIM_ATTRS)):
+                    continue
+                job, res, cached = self.run_job(only(self.sim_job(m, art, commit)))
                 src = apply_mass(src, job, res, cached, art["describes"]["qualifiedName"].split("::")[-1] + " dönüş")
             return src
 
+        if not wanted(modelio.read(src), system, {"massBudget"}):
+            # Kütle vakası seçilmedi: parça kütleleri yalnızca toplam kütle hükmüne girdi verir, koşmaz.
+            return run_sim(run_electronics(run_firmware(src))), steps
         failed = []
         for art in self.binding["artifacts"]:
             if art.get("adapter") != "build123d-mass":
@@ -480,7 +517,7 @@ class Orchestrator:
                           "neden": f"hesabı başarısız parça: {', '.join(failed)}"})
             return run_sim(run_electronics(run_firmware(src))), steps
         m = modelio.read(src)
-        job, res, cached = self.run_job(self.rollup_job(m, system, commit))
+        job, res, cached = self.run_job(only(self.rollup_job(m, system, commit)))
         src = apply_mass(src, job, res, cached, f"{system} toplam")
         steps[-1]["hesaplanan_pay"] = self.computed_share(job)
         return run_sim(run_electronics(run_firmware(src))), steps
