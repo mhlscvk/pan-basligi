@@ -63,17 +63,18 @@ def run(handler, name, version, tools_fn=lambda: {}):
     job_path, rundir = Path(sys.argv[1]), Path(sys.argv[2])
     job = json.loads(job_path.read_text(encoding="utf-8"))
     started, status, outputs, artifacts, log = now(), "succeeded", {}, [], []
+    failure = ""
     try:
         out = handler(job, rundir, log)
         outputs, artifacts = out["outputs"], out.get("artifactsOut", [])
-    except Exception:  # noqa: BLE001 — her hata 'failed' koşusudur
-        status = "failed"
+    except Exception as e:  # noqa: BLE001 — her hata 'failed' koşusudur
+        status, failure = "failed", f": {e}"
         log.append(traceback.format_exc())
     verdicts = []
     for v in job["verifications"]:
         crit = v.get("criterion")
         if status != "succeeded":
-            verdicts.append({"case": v["case"], "result": "error", "message": "Koşu başarısız; kanıt üretilmedi"})
+            verdicts.append({"case": v["case"], "result": "error", "message": f"Koşu başarısız; kanıt üretilmedi{failure}"[:500]})
         elif crit and crit["output"] in outputs:
             val = outputs[crit["output"]]["value"]
             res, margin = evaluate(val, crit)

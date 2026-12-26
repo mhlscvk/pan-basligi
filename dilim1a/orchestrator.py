@@ -154,19 +154,25 @@ class Orchestrator:
         return job
 
     def rollup_job(self, m, system, commit):
-        pkg, sd = m.package, m.parts[system]
+        pkg = m.package
         inputs = {}
-        for uname, utype, mult in sd.usages:
-            d = m.parts[utype]
-            attr = "massComputed" if "massComputed" in d.attrs else "massBudget" if "massBudget" in d.attrs else None
-            if not attr:
-                continue
-            val, unit = d.attrs[attr]
-            inputs[f"{uname}Mass"] = {"ref": {"qualifiedName": f"{pkg}::{utype}::{attr}"},
-                                      "value": {"value": val, "unit": unit},
-                                      "source": "computed" if attr == "massComputed" else "budget"}
-            inputs[f"{uname}Qty"] = {"ref": {"qualifiedName": f"{pkg}::{system}::{uname}"},
-                                     "value": {"value": mult, "unit": "1"}, "source": "budget"}
+        rows, missing = modelio.mass_breakdown(m, system)
+        for path, utype, attr, qty in rows:
+            val, unit = m.parts[utype].attrs[attr]
+            # Girdi adı kullanım yolundan: tahrik.motor -> tahrikMotor (sözleşme: en çok 41 harf/rakam)
+            name = path[0] + "".join(s[0].upper() + s[1:] for s in path[1:])
+            name = "".join(c for c in name if c.isascii() and c.isalnum())[:36] or "parca"
+            key, i = name, 2
+            while f"{key}Mass" in inputs:
+                key, i = f"{name}{i}", i + 1
+            inputs[f"{key}Mass"] = {"ref": {"qualifiedName": f"{pkg}::{utype}::{attr}"},
+                                    "value": {"value": val, "unit": unit},
+                                    "source": "computed" if attr == "massComputed" else "budget"}
+            inputs[f"{key}Qty"] = {"ref": {"qualifiedName": "::".join((pkg, system) + path)},
+                                   "value": {"value": qty, "unit": "1"}, "source": "budget"}
+        if missing:
+            inputs["kutlesiEksik"] = {"ref": {"qualifiedName": f"{pkg}::{system}"},
+                                      "value": {"value": ", ".join(missing)}, "source": "budget"}
         verifs = []
         for vname, vdef in m.verusages.items():
             vd = m.verdefs[vdef]
