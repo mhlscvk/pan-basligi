@@ -79,6 +79,72 @@ def read(src):
                  verdefs, {m.group(1): m.group(2) for m in VERUSE_RE.finditer(src)})
 
 
+# --- Ürün ağacında kütle -----------------------------------------------------
+
+def bases(m, name):
+    """Parça tanımının adı ve türediği tanımlar (`:>` zinciri)."""
+    seen = []
+    while name and name not in seen:
+        seen.append(name)
+        name = m.parts[name].base if name in m.parts else None
+    return seen
+
+
+def own_mass(part):
+    """Tanımın kendi kütle niteliği: hesaplanan, yoksa bütçe."""
+    return next((a for a in ("massComputed", "massBudget") if a in part.attrs), None)
+
+
+def mass_breakdown(m, system):
+    """Sistemin kütlesini veren satırlar ve kütlesi bulunamayan dallar.
+
+    Satır: (kullanım yolu, tanım, nitelik, adet); adet yol boyunca çarpılmıştır, sistemin kendisi satır olmaz.
+    Alt parçalarının hepsinin kütlesi bulunan tanımda toplam alt parçalardan gelir (kendi massBudget'i hedeftir,
+    toplanmaz). Biri eksikse tanımın kendi kütlesi kullanılır. Elektronik kartın kendi kütlesi varsa üstündeki
+    bileşenleri de içerir. Yazılımın kütlesi yoktur.
+    """
+    def walk(name, path, qty, above):
+        rows, missing = [], []
+        for uname, utype, mult in m.parts[name].usages:
+            p, n = path + (uname,), qty * mult
+            d = m.parts.get(utype)
+            if d is None or utype in above:
+                missing.append(".".join(p))
+                continue
+            kinds = bases(m, utype)
+            if "YazilimBileseni" in kinds:
+                continue
+            own = own_mass(d)
+            if own and "ElektronikKart" in kinds:
+                rows.append((p, utype, own, n))
+                continue
+            sub_rows, sub_missing = walk(utype, p, n, above | {utype})
+            if sub_rows and not sub_missing:
+                rows += sub_rows
+            elif own:
+                rows.append((p, utype, own, n))
+            elif sub_rows or sub_missing:
+                rows += sub_rows
+                missing += sub_missing
+            else:
+                missing.append(".".join(p))
+        return rows, missing
+
+    return walk(system, (), 1, frozenset({system}))
+
+
+def descendants(m, system):
+    """Sistemin ürün ağacındaki bütün parça tanımları (her derinlikte)."""
+    out, todo = set(), [system]
+    while todo:
+        part = m.parts.get(todo.pop())
+        for _, t, _ in part.usages if part else []:
+            if t not in out:
+                out.add(t)
+                todo.append(t)
+    return out
+
+
 # --- Geri yazım ---------------------------------------------------------------
 
 def upsert_attribute(src, part, name, stmt):

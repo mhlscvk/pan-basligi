@@ -65,9 +65,9 @@ def analyze(old, new, binding, system="PanUnit", elf_old=None, elf_new=None,
             cad.append((part, hit))
     cad_parts = {p for p, _ in cad}
     # Toplam: bir alt parçanın kütle girdisi (bütçe), çokluğu veya hesaplı değeri değiştiyse
-    sys_children = {t for _, t, _ in m.parts[system].usages}
+    sys_children = modelio.descendants(m, system)
     rollup_reasons = [f"{p}.{a}" for p, a, *_ in changes
-                      if (p in sys_children and a == "massBudget") or (p == system and a.endswith("[çokluk]"))]
+                      if (p in sys_children and a == "massBudget") or ((p == system or p in sys_children) and a.endswith("[çokluk]"))]
     rollup_reasons += [f"{p} CAD sonucu" for p in sorted(cad_parts) if p in sys_children]
     rollup = bool(rollup_reasons)
     suspects = []

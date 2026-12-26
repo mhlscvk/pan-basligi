@@ -11,10 +11,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import payanda_sdk as sdk  # noqa: E402
 
-VERSION = "0.1.0"
+VERSION = "0.1.0"   # iç içe ağaç orkestratörde düzleştirilir; adaptör satırları toplar
 
 
 def handler(job, rundir, log):
+    missing = job["inputs"].get("kutlesiEksik")
+    if missing:
+        # Eksik toplamla hüküm verilmez: ağır bir tasarım sınırın altında görünürdü.
+        raise ValueError(f"kütlesi bulunamayan parça: {missing['value']['value']}")
+    if not any(k.endswith("Mass") for k in job["inputs"]):
+        raise ValueError("toplanacak parça kütlesi yok")
     names = sorted(k[:-4] for k in job["inputs"] if k.endswith("Mass"))
     total = 0.0
     for n in names:

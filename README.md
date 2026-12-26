@@ -27,6 +27,8 @@ Gerekenler: `arm-none-eabi-gcc`, `kicad-cli` (KiCad 7+), Renode 1.15.3 (`PAYANDA
 
 Yalnızca bazı test durumlarını koşturmak için `PAYANDA_VAKALAR` kısa adları virgülle alır (ör. `PAYANDA_VAKALAR=PAN-VC-007,PAN-VC-010`). Payanda'nın sunucudaki koşucusu seçili koşumda bunu verir. Seçilen durumu kapsamayan işler koşmaz (toplam kütle seçilirse parça kütleleri ona girdi olduğu için koşar), yazılım yalnızca yazılım durumu seçilince derlenir. Değişken yoksa ya da boşsa hepsi koşar; CI'da hep böyledir. Test: `python3 dilim1a/secim_test.py` (adaptör çalıştırmaz).
 
+Toplam kütle ürün ağacının her kademesini sayar: alt parçalarının hepsinin kütlesi bulunan tanımda toplam onlardan gelir (kendi `massBudget`'i hedeftir), biri eksikse tanımın kendi kütlesi kullanılır; elektronik kartın kendi kütlesi üstündeki bileşenleri içerir; yazılım sayılmaz. Kütlesi hiç bulunamayan bir dal varsa koşu başarısız olur ve dalın adını söyler. Test: `python3 dilim1a/kutle_test.py`.
+
 ## Sınırlar
 Sonuçlar benzetimdir, ölçüm değil. Motor eğrisi veri sayfası sabitlerinden hesaplanmış ideal eğridir; sürücü gerilim payı (0,9), sürtünme (0,03 N·m) ve sönüm oranı (0,1) varsayımdır. Firmware gerçek STM32G071 deposunun yerine geçmeyen bir iskelettir. KiCad şeması yer tutucu sembollerle modelden üretilmiştir (ERC/DRC koşulmadı).
 
